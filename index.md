@@ -25,17 +25,31 @@ layout: default
 <div class="entry-container">
 <div class="entry-header gothic">Bear Witness!</div>
 
+
+{% assign sortedAudio = "" | split: "" %}
+
 {% for audio in site.data.audio %}
-    {% assign audioKey = audio[0] %}
     {% assign audioData = audio[1] %}
-    {% assign mediaPath = "audio/mp3/"  | append: audioData.filename %}
-    {% assign mediaPathExists = "/audio/mp3/"  | append: audioData.filename %}
+    {% assign sortKey = audioData.dateCreated | date: "%s" %}
+    {% assign sortedItem = sortKey | append: "|" | append: audio[0] %}
+    {% assign sortedAudio = sortedAudio | push: sortedItem %}
+{% endfor %}
+
+{% assign sortedAudio = sortedAudio | sort | reverse %}
+
+{% for item in sortedAudio %}
+    {% assign audioKey = item | split: "|" | last %}
+    {% assign audioData = site.data.audio[audioKey] %}
+
+    {% assign mediaPath = "audio/mp3/" | append: audioData.filename %}
+    {% assign mediaPathExists = "/audio/mp3/" | append: audioData.filename %}
     {% assign fileExists = site.static_files | where: "path", mediaPathExists | first %}
+
     {% if fileExists %}
         <div class="entry">
             <figure class="audio-figure">
                 <audio controls src="{{ mediaPath }}" class="audio-player">
-                    <a href="{{ mediaPath }}">Download audio</a>  
+                    <a href="{{ mediaPath }}">Download audio</a>
                 </audio>
             </figure>
             <hr />
@@ -44,5 +58,7 @@ layout: default
         </div>
     {% endif %}
 {% endfor %}
+
+
 </div>
 
